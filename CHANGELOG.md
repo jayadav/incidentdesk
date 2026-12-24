@@ -4,6 +4,8 @@ What changed for the people who use IncidentDesk: on-call engineers, support and
 
 ## Unreleased
 
+- Added `incidentdesk --version` to show the running IncidentDesk version.
+
 ## 1.4.0
 
 - The daily report counts incidents by the local calendar day.
