@@ -1,0 +1,40 @@
+name: Plan Check
+
+on:
+  pull_request:
+
+jobs:
+  plan-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate plan changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+
+          changed_files=$(git diff --name-only "$BASE_SHA" "$GITHUB_SHA")
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              docs/plans/*) ;;
+              *) echo "Changes are allowed only under docs/plans/: $file"; exit 1 ;;
+            esac
+          done <<< "$changed_files"
+
+          plan_files=$(find docs/plans -type f -name '*.md' -print 2>/dev/null || true)
+          [ -n "$plan_files" ] || { echo "No Markdown plans found in docs/plans/."; exit 1; }
+
+          while IFS= read -r file; do
+            section_count=$(grep -cE '^##[[:space:]]+[^#]' "$file" || true)
+            if [ "$section_count" -ne 5 ]; then
+              echo "$file must contain exactly five level-two sections (found $section_count)."
+              exit 1
+            fi
+          done <<< "$plan_files"
+
+          echo "Plan changes are valid."
