@@ -17,7 +17,7 @@ Write the plan to `docs/plans/<issue_number>.md` with these section, in this ord
 
 ## Goal
 
-One sentence: What is the diffrent when the work done.
+One sentence: What is the different when the work done.
 
 ## Steps
 
